@@ -1,0 +1,22 @@
+# ไฟล์/โฟลเดอร์ที่ไม่ต้องอัปขึ้น Vercel
+legacy/
+node_modules/
+.next/
+out/
+build/
+coverage/
+
+# ไม่ส่ง secret ขึ้นไป (ตั้งค่าผ่าน Environment Variables ใน Vercel แทน)
+.env*
+.env.local
+.env.production.local
+
+# debug / cache
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.DS_Store
+*.pem
+.vercel

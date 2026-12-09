@@ -1,0 +1,184 @@
+/**
+ * จัดสูตรเคมีในข้อความ Quiz ให้แสดงผลถูกต้อง:
+ * - ลบเศษคำเพี้ยนอย่าง "ext" ที่โผล่คั่นหลังเลขในสูตร (เช่น C6extH12extO6)
+ * - เติมตัวห้อย (subscript) ให้สูตรเคมีที่มาแบบไม่มีตัวห้อย เช่น C6H12O6 -> $C_6H_{12}O_6$
+ * นอกเหนือจากนั้นคืนข้อความเดิม ไม่กระทบเนื้อหาอื่น
+ */
+
+const ELEMENTS = "Cl|Br|Na|Ca|Mg|Fe|Zn|Cu|Al|Si|H|C|O|N|S|P|F|I|K";
+const PLAIN_FORMULA_RE = new RegExp(
+  `(?:(?:${ELEMENTS})\\d+){2,}|H2O|CO2`,
+  "g",
+);
+const MATH_FORMULA_RE = /(?:[A-Z][a-z]?\d+){2,}|H2O|CO2/g;
+
+function subscriptFormula(formula: string): string {
+  return formula.replace(
+    /([A-Z][a-z]?)(\d+)/g,
+    (_match, element: string, num: string) =>
+      num.length === 1 ? `${element}_${num}` : `${element}_{${num}}`,
+  );
+}
+
+function isCaretToken(token: string): boolean {
+  return (
+    token.includes("^") &&
+    /^[A-Za-z0-9()+\-*/^.{},=<>×·÷π√_']+$/.test(token) &&
+    /[\w.)]\^/.test(token)
+  );
+}
+
+function isBareCoefficient(token: string): boolean {
+  return /^(\d+|[A-Za-z]|\([^()]+\)|\d+[A-Za-z])$/.test(token);
+}
+
+/** ห่อข้อความคณิตศาสตร์แบบเพี้ยน ๆ ที่มีเครื่องหมาย ^ (เช่น 5x^4, n x^{n+1}) ให้เป็นสมการ $...$ */
+function wrapCaretMath(segment: string): string {
+  return segment
+    .split(/(\$[^$]+\$)/g)
+    .map((part) => {
+      if (part.startsWith("$") || !part.includes("^")) return part;
+
+      const tokens = part.split(/(\s+)/);
+      const consumed = new Set<number>();
+
+      for (let i = 0; i < tokens.length; i++) {
+        if (i % 2 !== 0 || consumed.has(i) || !isCaretToken(tokens[i])) {
+          continue;
+        }
+
+        let start = i;
+        const caretIndex = tokens[i].indexOf("^");
+        const beforeCaret = tokens[i].slice(0, caretIndex);
+
+        // นิพจน์วงเล็บที่แยกด้วยช่องว่าง เช่น "(x + h)^2": ย้อนรวม token จนวงเล็บสมดุล
+        if (beforeCaret.includes(")")) {
+          let balance =
+            (beforeCaret.match(/\(/g)?.length ?? 0) -
+            (beforeCaret.match(/\)/g)?.length ?? 0);
+          let j = i;
+          while (balance < 0 && j >= 2) {
+            j -= 2;
+            balance +=
+              (tokens[j].match(/\(/g)?.length ?? 0) -
+              (tokens[j].match(/\)/g)?.length ?? 0);
+          }
+          if (balance === 0) start = j;
+        }
+
+        if (
+          start === i &&
+          i >= 2 &&
+          isBareCoefficient(tokens[i - 2]) &&
+          !consumed.has(i - 2)
+        ) {
+          start = i - 2;
+          consumed.add(i - 1);
+        }
+
+        const mathText = tokens
+          .slice(start, i + 1)
+          .join("")
+          .trim();
+        for (let k = start; k < i; k++) tokens[k] = "";
+        tokens[i] = `$${mathText}$`;
+      }
+
+      return tokens.join("");
+    })
+    .join("");
+}
+
+function isMathLike(inner: string): boolean {
+  const trimmed = inner.trim();
+  if (!trimmed) return false;
+  if (/[\u0E00-\u0E7F\n]/.test(inner)) return false;
+  return /^[\sA-Za-z0-9()+\-*/^.{},=<>×·÷π√_':;|!%°∞∑∫→≤≥≠≈±]+$/.test(inner);
+}
+
+/** ซ่อมเครื่องหมาย $ ที่จับคู่ผิด/หลุดเดี่ยวในข้อความ: คู่ที่ไม่ใช่สมการจริงจะถอด $ ออก เหลือเนื้อความธรรมดา */
+function repairInlineDelimiters(segment: string): string {
+  let result = "";
+  let i = 0;
+
+  while (i < segment.length) {
+    const dollar = segment.indexOf("$", i);
+    if (dollar === -1) {
+      result += segment.slice(i);
+      break;
+    }
+
+    result += segment.slice(i, dollar);
+    const close = segment.indexOf("$", dollar + 1);
+    if (close === -1) {
+      // $ หลุดเดี่ยวไม่มีคู่ปิด: ทิ้งเครื่องหมายไปเลย
+      i = dollar + 1;
+      continue;
+    }
+
+    const inner = segment.slice(dollar + 1, close);
+    if (isMathLike(inner)) {
+      result += `$${inner}$`;
+    } else {
+      // คู่ที่เนื้อหาไม่ใช่สมการ: ถอด $ ทั้งคู่ออก เก็บเนื้อไว้เป็นข้อความธรรมดา
+      result += inner;
+    }
+    i = close + 1;
+  }
+
+  return result;
+}
+
+/** ซ่อมเครื่องหมาย $ ทั้งข้อความ โดยคงบล็อกสมการแบบ $$...$$ ที่ถูกต้องไว้ */
+function repairMathDelimiters(text: string): string {
+  return text
+    .split(/(\$\$[\s\S]+?\$\$)/g)
+    .map((part) =>
+      part.startsWith("$$") ? part : repairInlineDelimiters(part),
+    )
+    .join("");
+}
+
+export function normalizeChemicalFormulas(text: string): string {
+  const repaired = repairMathDelimiters(text);
+  const cleaned = repaired
+    .replace(/(\d)ext(?=[A-Z])/g, "$1")
+    .replace(/(^|[\s(])ext(?=[A-Z][a-z]?\d)/g, "$1");
+
+  const processPart = (part: string): string => {
+    if (part.startsWith("$")) {
+      let inner = part.slice(1, -1);
+      // เลขชี้กำลังเศษส่วนซ้อน (\frac ใน exponent) ให้เปลี่ยนเป็นแบบทับเส้น x^(1/2) อ่านง่ายกว่า
+      inner = inner.replace(
+        /([A-Za-z0-9}])\^\{\\frac\{([^{}]+)\}\{([^{}]+)\}\}/g,
+        "$1^($2/$3)",
+      );
+      if (inner.includes("_")) return `$${inner}$`;
+      const fixed = inner.replace(MATH_FORMULA_RE, (match) =>
+        subscriptFormula(match),
+      );
+      return `$${fixed}$`;
+    }
+
+    // ข้อความธรรมดา: ห่อสูตรเคมีที่ไม่มีตัวห้อยให้กลายเป็นสมการตัวห้อย
+    const withChemicals = part.replace(PLAIN_FORMULA_RE, (match) =>
+      match === "H2O" || match === "CO2" || /\d/.test(match)
+        ? `$${subscriptFormula(match)}$`
+        : match,
+    );
+    return wrapCaretMath(withChemicals);
+  };
+
+  // บล็อกสมการแบบ $$...$$ ปล่อยไว้ตามเดิม ไม่ให้ตัวแปลงอื่นแตะต้องข้างใน
+  return cleaned
+    .split(/(\$\$[\s\S]+?\$\$)/g)
+    .map((part) =>
+      part.startsWith("$$")
+        ? part
+        : part
+            .split(/(\$[^$]+\$)/g)
+            .map(processPart)
+            .join(""),
+    )
+    .join("");
+}

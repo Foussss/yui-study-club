@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  --background: #000000;
+  --foreground: #ffffff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-anuphan), var(--font-jakarta), sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* จัดสมการคณิตศาสตร์ให้อยู่ตรงกลางและขยายขนาดให้เด่น */
+.katex-display {
+  display: block !important;
+  width: 100% !important;
+  text-align: center !important;
+  margin: 1.5rem 0 !important;
+  padding: 0.5rem 0;
+  font-size: 1.35rem !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.katex-display > .katex {
+  display: inline-block !important;
+  text-align: center !important;
+}
+
+/* เน้นตัวหนาให้ขาวสว่างอ่านง่าย */
+strong {
+  color: #ffffff;
+  font-weight: 600;
+}
