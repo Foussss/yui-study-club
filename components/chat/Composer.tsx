@@ -186,7 +186,7 @@ export function Composer({
               type="submit"
               disabled={!canSend}
               aria-label="ส่งข้อความ"
-              className="mb-0.5 grid h-8 w-8 place-items-center rounded-full bg-gradient-to-tr from-pink-600 to-pink-400 text-white shadow-[0_4px_18px_rgba(236,72,153,0.35)] transition hover:from-pink-500 hover:to-pink-300 disabled:from-foreground/10 disabled:to-foreground/10 disabled:text-foreground/25 disabled:shadow-none"
+              className="mb-0.5 grid h-8 w-8 place-items-center rounded-full bg-gradient-to-tr from-pink-600 to-pink-400 text-white shadow-[0_4px_18px_var(--composer-glow)] transition hover:from-pink-500 hover:to-pink-300 disabled:from-foreground/10 disabled:to-foreground/10 disabled:text-foreground/25 disabled:shadow-none"
             >
               {extracting ? (
                 <Loader2 size={14} className="animate-spin" />

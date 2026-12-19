@@ -11,6 +11,33 @@
   --ring: rgba(244, 114, 182, 0.55);
   --panel-solid: #050508;
   --border-default: rgba(255, 255, 255, 0.08);
+  --selection-bg: rgba(236, 72, 153, 0.45);
+  --md-text: rgba(255, 255, 255, 0.92);
+  --md-heading: #ffffff;
+  --md-strong: #ffffff;
+  --md-em: rgba(255, 255, 255, 0.8);
+  --md-link: #f9a8d4;
+  --md-code-bg: rgba(236, 72, 153, 0.12);
+  --md-code-border: rgba(244, 114, 182, 0.18);
+  --md-pre-bg: rgba(0, 0, 0, 0.55);
+  --md-pre-text: #f3ecfc;
+  --md-quote: rgba(255, 255, 255, 0.72);
+  --md-rule: rgba(244, 114, 182, 0.2);
+  --math-color: #f472b6;
+  --scrim: rgba(0, 0, 0, 0.7);
+  --panel-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --avatar-glow: rgba(236, 72, 153, 0.45);
+  --composer-glow: rgba(236, 72, 153, 0.35);
+
+  /* motion: เข้า ease-out / ออกเร็วกว่า / ตั้งใจเฉพาะจุด */
+  --dur-quick: 150ms;
+  --dur-normal: 280ms;
+  --dur-enter: 320ms;
+  --dur-exit: 180ms;
+  --dur-deliberate: 1500ms;
+  --ease-decelerate: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
   color-scheme: dark;
 }
 
@@ -25,6 +52,24 @@
     0 8px 32px rgba(80, 60, 120, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65);
   --panel-solid: #ffffff;
   --border-default: rgba(24, 16, 48, 0.1);
+  --selection-bg: rgba(190, 24, 93, 0.2);
+  --md-text: rgba(25, 20, 35, 0.92);
+  --md-heading: #120d1f;
+  --md-strong: #120d1f;
+  --md-em: rgba(25, 20, 35, 0.78);
+  --md-link: #db2777;
+  --md-code-bg: rgba(236, 72, 153, 0.08);
+  --md-code-border: rgba(219, 39, 119, 0.18);
+  --md-pre-bg: #171321;
+  --md-pre-text: #f3ecfc;
+  --md-quote: rgba(25, 20, 35, 0.72);
+  --md-rule: rgba(24, 16, 48, 0.14);
+  --math-color: #be185d;
+  --scrim: rgba(255, 255, 255, 0.7);
+  --panel-shadow:
+    0 24px 70px rgba(80, 60, 120, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --avatar-glow: rgba(219, 39, 119, 0.28);
+  --composer-glow: rgba(219, 39, 119, 0.22);
   color-scheme: light;
 }
 
@@ -49,8 +94,8 @@ body {
 }
 
 ::selection {
-  background: rgba(236, 72, 153, 0.45);
-  color: #fff;
+  background: var(--selection-bg);
+  color: var(--md-heading);
 }
 
 /* อยู่ใน layer base เพื่อให้ utility อย่าง outline-none เอาชนะได้ */
@@ -66,8 +111,8 @@ body {
 /* กล่องพิมพ์แชต: ตอนโฟกัสให้ขอบสว่างขึ้นเบา ๆ แทนกรอบสี่เหลี่ยม */
 .composer {
   transition:
-    border-color 0.16s ease,
-    box-shadow 0.16s ease;
+    border-color var(--dur-quick) ease,
+    box-shadow var(--dur-quick) ease;
 }
 
 .composer:focus-within {
@@ -102,15 +147,12 @@ body {
 .quiz-surface {
   background: #000000;
   border: 1px solid rgba(244, 114, 182, 0.32);
-  box-shadow:
-    0 24px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: var(--panel-shadow);
 }
 
 [data-theme="light"] .quiz-surface {
   background: #ffffff;
   border-color: rgba(236, 72, 153, 0.35);
-  box-shadow:
-    0 24px 70px rgba(80, 60, 120, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 /* ฟองข้อความของผู้ส่ง: liquid glass โทนชมพู แทนสีชมพูทึบเดิม */
@@ -163,7 +205,7 @@ body {
 .markdown {
   font-size: 0.9375rem;
   line-height: 1.75;
-  color: rgba(255, 255, 255, 0.92);
+  color: var(--md-text);
   overflow-wrap: anywhere;
 }
 
@@ -174,7 +216,7 @@ body {
 .markdown h1,
 .markdown h2,
 .markdown h3 {
-  color: #fff;
+  color: var(--md-heading);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -217,16 +259,16 @@ body {
 }
 
 .markdown strong {
-  color: #fff;
+  color: var(--md-strong);
   font-weight: 600;
 }
 
 .markdown em {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--md-em);
 }
 
 .markdown a {
-  color: #f9a8d4;
+  color: var(--md-link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -234,15 +276,15 @@ body {
 .markdown code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.85em;
-  background: rgba(236, 72, 153, 0.12);
-  border: 1px solid rgba(244, 114, 182, 0.18);
+  background: var(--md-code-bg);
+  border: 1px solid var(--md-code-border);
   border-radius: 6px;
   padding: 0.1rem 0.35rem;
 }
 
 .markdown pre {
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(244, 114, 182, 0.18);
+  background: var(--md-pre-bg);
+  border: 1px solid var(--md-code-border);
   border-radius: 16px;
   padding: 0.9rem 1rem;
   overflow-x: auto;
@@ -255,17 +297,18 @@ body {
   border: 0;
   padding: 0;
   font-size: inherit;
+  color: var(--md-pre-text);
 }
 
 .markdown blockquote {
   border-left: 3px solid rgba(244, 114, 182, 0.45);
   padding-left: 0.9rem;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--md-quote);
 }
 
 .markdown hr {
   border: 0;
-  border-top: 1px solid rgba(244, 114, 182, 0.2);
+  border-top: 1px solid var(--md-rule);
 }
 
 .markdown table {
@@ -326,7 +369,7 @@ body {
 }
 
 .katex {
-  color: #f472b6;
+  color: var(--math-color);
 }
 
 /* ตัวแปรในสมการ: ใช้ฟอนต์หลักตรง ๆ ไม่ออกแนวสคริปต์/ตัวเขียน จะได้อ่านเป็นตัวอักษรชัด ๆ ไม่คล้ายอักษรจีน */
@@ -349,54 +392,13 @@ body {
     0 24px 70px rgba(80, 60, 120, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
-[data-theme="light"] .markdown {
-  color: rgba(25, 20, 35, 0.92);
-}
-
-[data-theme="light"] .markdown strong {
-  color: #120d1f;
-}
-
-[data-theme="light"] .markdown em {
-  color: rgba(25, 20, 35, 0.78);
-}
-
-[data-theme="light"] .markdown a {
-  color: #db2777;
-}
-
-[data-theme="light"] .markdown code {
-  background: rgba(236, 72, 153, 0.08);
-  border-color: rgba(219, 39, 119, 0.18);
-}
-
-[data-theme="light"] .markdown pre {
-  background: #171321;
-}
-
-[data-theme="light"] .markdown pre code {
-  color: #f3ecfc;
-}
-
-[data-theme="light"] .markdown blockquote {
-  color: rgba(25, 20, 35, 0.72);
-}
-
-[data-theme="light"] .markdown hr {
-  border-top-color: rgba(24, 16, 48, 0.14);
-}
-
 [data-theme="light"] .markdown th,
 [data-theme="light"] .markdown td {
-  border-color: rgba(219, 39, 119, 0.18);
+  border-color: var(--md-code-border);
 }
 
 [data-theme="light"] .markdown th {
-  background: rgba(236, 72, 153, 0.08);
-}
-
-[data-theme="light"] .katex {
-  color: #be185d;
+  background: var(--md-code-bg);
 }
 
 /* โทนสีอ่อนของชมพู/เขียว/แดง ต้องเข้มขึ้นในธีมขาว ไม่งั้นจมกับพื้นขาว */
@@ -543,7 +545,7 @@ body {
 }
 
 .animate-fade-up {
-  animation: fade-up 0.28s ease-out both;
+  animation: fade-up var(--dur-normal) ease-out both;
 }
 
 @keyframes fade-up-soft {
@@ -558,11 +560,11 @@ body {
 }
 
 .animate-fade-up-soft {
-  animation: fade-up-soft 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-up-soft var(--dur-deliberate) var(--ease-decelerate) both;
 }
 
 .animate-slide-in {
-  animation: slide-in 0.22s ease-out both;
+  animation: slide-in var(--dur-quick) ease-out both;
 }
 
 .caret::after {
@@ -584,7 +586,7 @@ body {
 .row-actions,
 .msg-actions {
   opacity: 1;
-  transition: opacity 0.15s ease;
+  transition: opacity var(--dur-quick) ease;
 }
 
 @media (hover: hover) {

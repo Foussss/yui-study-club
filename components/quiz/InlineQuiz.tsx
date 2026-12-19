@@ -327,8 +327,10 @@ export function InlineQuiz({
 
         <div
           className={cn(
-            "grid transform-gpu transition-[grid-template-rows] duration-[350ms] ease-out [will-change:grid-template-rows]",
-            collapsed ? "grid-rows-[0fr]" : "grid-rows-[1fr]",
+            "grid transform-gpu transition-[grid-template-rows] [will-change:grid-template-rows]",
+            collapsed
+              ? "grid-rows-[0fr] duration-[180ms] ease-[var(--ease-accelerate)]"
+              : "grid-rows-[1fr] duration-[320ms] ease-[var(--ease-decelerate)]",
           )}
         >
           <div
@@ -338,8 +340,10 @@ export function InlineQuiz({
           >
             <div
               className={cn(
-                "transition-opacity duration-300 ease-out",
-                collapsed ? "pointer-events-none opacity-0" : "opacity-100",
+                "transition-opacity",
+                collapsed
+                  ? "pointer-events-none opacity-0 duration-[120ms]"
+                  : "opacity-100 duration-[240ms] ease-[var(--ease-decelerate)]",
               )}
             >
               <div className="mt-4">

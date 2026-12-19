@@ -56,7 +56,7 @@ export default function AppShell({
               type="button"
               aria-label="ปิดเมนู"
               onClick={closeNav}
-              className="absolute inset-0 bg-black/65 backdrop-blur-sm"
+              className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-sm"
             />
             <div className="animate-slide-in absolute inset-y-0 left-0 w-[292px] border-r border-foreground/[0.08] bg-[var(--panel-solid)] backdrop-blur-2xl">
               <button

@@ -62,7 +62,7 @@ function QuizReviewDialogBody({
       <button
         type="button"
         aria-label="ปิดหน้าต่างดู Quiz"
-        className="absolute inset-0 cursor-default bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 cursor-default bg-[var(--scrim)] backdrop-blur-sm"
         onClick={close}
       />
 

@@ -127,7 +127,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           <YuiAvatar
             size={36}
             shapeClassName="rounded-2xl"
-            className="shadow-[0_0_20px_rgba(236,72,153,0.45)]"
+            className="[box-shadow:0_0_20px_var(--avatar-glow)]"
           />
           <span className="min-w-0">
             <span className="block truncate text-[13px] font-semibold leading-tight text-foreground">

@@ -558,7 +558,7 @@ export function ChatView() {
           <Menu size={18} />
         </button>
 
-        <div ref={personaMenuRef} className="relative shrink-0">
+        <div ref={personaMenuRef} className="relative min-w-0 shrink-0">
           <button
             type="button"
             onClick={() => setPersonaOpen((value) => !value)}
@@ -589,7 +589,7 @@ export function ChatView() {
             <div
               role="menu"
               aria-label="เลือกผู้สอน"
-              className="animate-fade-up absolute left-0 top-[calc(100%+8px)] z-50 w-[300px] max-w-[calc(100vw-2rem)] rounded-3xl border border-foreground/15 bg-[var(--panel-solid)] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.7)]"
+              className="animate-fade-up absolute left-0 top-[calc(100%+8px)] z-50 w-[300px] max-w-[calc(100vw-2rem)] origin-top-left rounded-3xl border border-foreground/15 bg-[var(--panel-solid)] p-2 [box-shadow:var(--panel-shadow)] sm:origin-top-left"
             >
               <div className="space-y-2">
                 {PERSONAS.map((persona) => {
