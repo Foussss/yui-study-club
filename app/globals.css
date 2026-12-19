@@ -143,16 +143,31 @@ body {
   -webkit-backdrop-filter: blur(28px);
 }
 
-/* พื้นผิวการ์ด Quiz: ดำล้วน/ขาวล้วนตามธีม ขอบชมพูตามธีม */
+/* พื้นผิวการ์ด Quiz: กระดาษเรียบ ๆ เส้นบาง ไม่ใช่ glass แบบ template */
 .quiz-surface {
+  --quiz-ink: var(--math-color);
   background: #000000;
-  border: 1px solid rgba(244, 114, 182, 0.32);
-  box-shadow: var(--panel-shadow);
+  border: 1px solid var(--border-default);
+  border-radius: 0.75rem;
+  box-shadow: none;
+}
+
+.quiz-surface[data-persona="aria"] {
+  --quiz-ink: #c4b5fd;
 }
 
 [data-theme="light"] .quiz-surface {
   background: #ffffff;
-  border-color: rgba(236, 72, 153, 0.35);
+  border-color: rgba(24, 16, 48, 0.12);
+}
+
+[data-theme="light"] .quiz-surface[data-persona="aria"] {
+  --quiz-ink: #6d28d9;
+}
+
+.font-hand {
+  font-family: var(--font-hand), cursive;
+  font-weight: 400;
 }
 
 /* ฟองข้อความของผู้ส่ง: liquid glass โทนชมพู แทนสีชมพูทึบเดิม */

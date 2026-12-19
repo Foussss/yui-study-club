@@ -34,7 +34,7 @@ export function Heatmap({
     <div>
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-[13px] font-medium text-foreground">
+          <h3 className="font-hand text-[17px] font-normal text-foreground">
             ความสม่ำเสมอในการเรียน
           </h3>
           <p className="mt-0.5 text-[11px] text-foreground/40">

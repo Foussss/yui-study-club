@@ -69,6 +69,7 @@ function QuizReviewDialogBody({
       <div
         role="dialog"
         aria-modal="true"
+        data-persona={quiz.personaId}
         aria-label={`Quiz: ${quiz.title}`}
         className="quiz-surface animate-fade-up relative flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl"
       >
@@ -110,14 +111,14 @@ function QuizReviewDialogBody({
               <button
                 type="button"
                 onClick={close}
-                className="flex-1 rounded-full border border-foreground/15 py-2.5 text-[12.5px] font-medium text-foreground/80 transition hover:bg-foreground/[0.05] hover:text-foreground"
+                className="border-b border-foreground/30 pb-1 text-[12.5px] text-foreground/75 transition hover:text-foreground"
               >
                 ปิด
               </button>
               <button
                 type="button"
                 onClick={onNewSet}
-                className="flex-1 rounded-full bg-foreground py-2.5 text-[12.5px] font-medium text-background transition hover:opacity-85"
+                className="border-b border-[var(--quiz-ink)] pb-1 text-[12.5px] font-medium text-[var(--quiz-ink)] transition hover:opacity-75"
               >
                 สร้างชุดใหม่
               </button>
@@ -126,7 +127,7 @@ function QuizReviewDialogBody({
             <button
               type="button"
               onClick={close}
-              className="mt-5 w-full rounded-full bg-foreground py-2.5 text-[12.5px] font-medium text-background transition hover:opacity-85"
+              className="mt-5 border-b border-foreground/30 pb-1 text-[12.5px] text-foreground/75 transition hover:text-foreground"
             >
               ปิด
             </button>

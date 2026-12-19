@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  ClipboardCheck,
   GraduationCap,
   Loader2,
   Sparkles,
@@ -291,11 +290,12 @@ export function InlineQuiz({
   return (
     <div
       ref={cardRef}
-      className="quiz-surface animate-fade-up mt-3 scroll-mt-24 rounded-2xl p-5"
+      data-persona={persona.id}
+      className="quiz-surface animate-fade-up mt-3 scroll-mt-24 p-5"
     >
       <div className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-foreground/10 bg-foreground/[0.04] text-foreground/60">
-            <ClipboardCheck size={16} />
+          <span className="font-hand grid h-9 w-9 shrink-0 place-items-center text-[15px] text-[var(--quiz-ink)]">
+            {persona.id === "aria" ? "A" : "Y"}
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="text-[14px] font-semibold leading-tight text-foreground">
@@ -303,13 +303,13 @@ export function InlineQuiz({
                 ? quizTitle || "Quiz"
                 : "Quiz"}
             </h2>
-            <p className="mt-0.5 text-[10.5px] text-foreground/40">
+            <p className="font-hand mt-0.5 text-[14px] leading-tight text-[var(--quiz-ink)]">
               {step === "setup"
                 ? `ให้${persona.name}ออกข้อสอบให้ทำ`
                 : step === "loading"
                   ? `${persona.name}กำลังออกข้อสอบ...`
                   : step === "playing"
-                    ? `ข้อ ${current + 1} จาก ${questions.length}`
+                    ? `ข้อ ${current + 1} · ${persona.id === "aria" ? "อยู่กับเค้านะคะ" : "ฟังให้ดีนะยะ"}`
                     : `คะแนน ${headerScore} จาก ${questions.length}`}
             </p>
           </div>
@@ -383,7 +383,11 @@ export function InlineQuiz({
                 className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[12.5px] font-medium text-background transition hover:opacity-85"
               >
                 <GraduationCap size={16} />
-                {error ? "ลองสร้างใหม่อีกครั้ง" : "เริ่มทำข้อสอบ"}
+                {error
+                  ? "ลองสร้างใหม่อีกครั้ง"
+                  : persona.id === "aria"
+                    ? "อาเรียขอถามเธอค่ะ"
+                    : "ยูอิออกข้อสอบให้"}
               </button>
             </div>
           ) : null}
@@ -427,24 +431,23 @@ export function InlineQuiz({
                       disabled={isAnswered}
                       onClick={() => selectChoice(index)}
                       className={cn(
-                        "flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-[13px] leading-relaxed transition",
+                        "flex w-full items-center gap-3 border-b border-foreground/10 px-1 py-3 text-left text-[13px] leading-relaxed transition last:border-b-0",
                         showCorrect
-                          ? "border-emerald-400/50 bg-emerald-500/12 text-emerald-50"
+                          ? "text-emerald-200"
                           : showWrong
-                            ? "border-rose-400/50 bg-rose-500/12 text-rose-50"
-                            : "border-foreground bg-foreground/[0.05] text-foreground/80",
-                        !isAnswered &&
-                          "hover:bg-foreground/[0.08] hover:text-foreground",
+                            ? "text-rose-200"
+                            : "text-foreground/80",
+                        !isAnswered && "hover:text-foreground",
                       )}
                     >
                       <span
                         className={cn(
-                          "grid h-6 w-6 shrink-0 place-items-center rounded-md border text-[11px]",
+                          "font-hand grid h-7 w-7 shrink-0 place-items-center rounded-[3px] border border-foreground/20 text-[17px] leading-none text-[var(--quiz-ink)]",
                           showCorrect
-                            ? "border-emerald-400/40 bg-emerald-500/20 text-emerald-100"
+                            ? "border-emerald-400/40 text-emerald-200"
                             : showWrong
-                              ? "border-rose-400/40 bg-rose-500/20 text-rose-100"
-                              : "border-foreground text-foreground",
+                              ? "border-rose-400/40 text-rose-200"
+                              : "",
                         )}
                       >
                         {String.fromCharCode(65 + index)}
@@ -468,15 +471,15 @@ export function InlineQuiz({
               {isAnswered ? (
                 <div
                   aria-live="polite"
-                  className="animate-fade-up-soft mt-4 flex gap-3 rounded-xl border border-foreground/[0.08] bg-foreground/[0.03] px-4 py-3.5"
+                  className="animate-fade-up-soft mt-5 flex gap-3 border-l-2 border-[var(--quiz-ink)] pl-3"
                 >
                   <PersonaAvatar
                     personaId={persona.id}
-                    size={36}
+                    size={28}
                     className="mt-0.5"
                   />
                   <div className="min-w-0">
-                    <p className="text-[13px] font-semibold leading-tight text-foreground">
+                    <p className="font-hand text-[15px] leading-tight text-[var(--quiz-ink)]">
                       {answers[current] === questions[current].answerIndex
                         ? persona.id === "aria"
                           ? "ใช่แล้วค่ะ! คนเก่งของเค้า"
@@ -484,6 +487,9 @@ export function InlineQuiz({
                         : persona.id === "aria"
                           ? "ผิดแล้วค่ะ! อย่ามึนสิคะ"
                           : "ผิดแล้ว!"}
+                    </p>
+                    <p className="font-hand mt-1 text-[12px] text-foreground/45">
+                      หมายเหตุจาก{persona.id === "aria" ? "เค้า" : persona.name}
                     </p>
                     {questions[current].explanation ? (
                       <div className="mt-1 text-[12.5px] leading-relaxed text-foreground/60">
@@ -503,7 +509,7 @@ export function InlineQuiz({
                 type="button"
                 onClick={next}
                 disabled={!isAnswered}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-foreground px-5 py-2.5 text-[12.5px] font-medium text-background transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:opacity-25"
+                className="mt-5 inline-flex items-center gap-1.5 border-b border-[var(--quiz-ink)] pb-1 text-[13px] font-medium text-[var(--quiz-ink)] transition hover:opacity-75 disabled:cursor-not-allowed disabled:border-foreground/20 disabled:text-foreground/30 disabled:hover:opacity-100"
               >
                 {current < questions.length - 1 ? "ถัดไป" : "ดูผลคะแนน"}
               </button>
@@ -522,16 +528,16 @@ export function InlineQuiz({
                     <button
                       type="button"
                       onClick={retrySame}
-                      className="rounded-full bg-foreground px-5 py-2.5 text-[12.5px] font-medium text-background transition hover:opacity-85"
+                      className="border-b border-[var(--quiz-ink)] pb-1 text-[13px] font-medium text-[var(--quiz-ink)] transition hover:opacity-75"
                     >
-                      ลองอีกครั้ง
+                      ทำชุดเดิมอีกที
                     </button>
                     <button
                       type="button"
                       onClick={newSet}
-                      className="rounded-full border border-foreground/20 px-5 py-2.5 text-[12.5px] font-medium text-foreground/80 transition hover:bg-foreground/[0.05] hover:text-foreground"
+                      className="border-b border-foreground/30 pb-1 text-[13px] font-medium text-foreground/75 transition hover:text-foreground"
                     >
-                      แบบทดสอบใหม่
+                      ให้กระดาษใหม่
                     </button>
                   </>
                 }
