@@ -66,10 +66,10 @@ export function QuizRecap({
     <div>
       <div className="flex flex-col items-center py-2 text-center">
         <PersonaAvatar personaId={persona.id} size={72} />
-        <p className="font-hand mt-4 text-4xl leading-none text-[var(--quiz-ink)]">
+        <p className="mt-4 text-[26px] font-semibold leading-none text-[var(--quiz-ink)]">
           {computedScore} จาก {questions.length}
         </p>
-        <p className="font-hand mt-2 text-[13px] text-foreground/45">
+        <p className="mt-2 text-[11px] text-foreground/45">
           {persona.id === "aria" ? "คะแนนที่เค้าให้" : "คะแนนจากยูอิ"}
         </p>
         <p className="mt-1 max-w-xs text-[12.5px] leading-relaxed text-foreground/60">

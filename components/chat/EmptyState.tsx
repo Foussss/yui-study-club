@@ -43,7 +43,7 @@ export function EmptyState({
   return (
     <div className="flex min-h-[55vh] flex-col justify-center">
       <div className="mb-8 text-center">
-        <span className="font-hand inline-flex items-center gap-1.5 rounded-full border border-pink-400/25 bg-pink-500/10 px-3 py-1 text-[13px] text-pink-200/90">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-pink-400/25 bg-pink-500/10 px-3 py-1 text-[11px] text-pink-200/90">
           <span className="h-1.5 w-1.5 rounded-full bg-pink-400" />
           Yui Study Club · {persona.name} เปิดอยู่
         </span>

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Anuphan, Plus_Jakarta_Sans, Sriracha } from "next/font/google";
+import { Anuphan, Plus_Jakarta_Sans } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -15,12 +15,6 @@ const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-jakarta",
-});
-
-const sriracha = Sriracha({
-  subsets: ["thai", "latin"],
-  weight: "400",
-  variable: "--font-hand",
 });
 
 export const metadata: Metadata = {
@@ -42,7 +36,7 @@ export default function RootLayout({
   return (
     <html lang="th" className="dark" suppressHydrationWarning data-theme="dark">
       <body
-        className={`${anuphan.variable} ${jakarta.variable} ${sriracha.variable} font-sans bg-background text-foreground antialiased selection:bg-pink-500 selection:text-white`}
+        className={`${anuphan.variable} ${jakarta.variable} font-sans bg-background text-foreground antialiased selection:bg-pink-500 selection:text-white`}
         style={{
           fontFamily: "var(--font-anuphan), var(--font-jakarta), sans-serif",
         }}

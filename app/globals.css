@@ -165,10 +165,6 @@ body {
   --quiz-ink: #6d28d9;
 }
 
-.font-hand {
-  font-family: var(--font-hand), cursive;
-  font-weight: 400;
-}
 
 /* ฟองข้อความของผู้ส่ง: liquid glass โทนชมพู แทนสีชมพูทึบเดิม */
 .liquid-glass-pink {

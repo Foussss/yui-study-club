@@ -294,7 +294,7 @@ export function InlineQuiz({
       className="quiz-surface animate-fade-up mt-3 scroll-mt-24 p-5"
     >
       <div className="flex items-center gap-2.5">
-          <span className="font-hand grid h-9 w-9 shrink-0 place-items-center text-[15px] text-[var(--quiz-ink)]">
+          <span className="grid h-9 w-9 shrink-0 place-items-center text-[11px] font-medium text-[var(--quiz-ink)]">
             {persona.id === "aria" ? "A" : "Y"}
           </span>
           <div className="min-w-0 flex-1">
@@ -303,7 +303,7 @@ export function InlineQuiz({
                 ? quizTitle || "Quiz"
                 : "Quiz"}
             </h2>
-            <p className="font-hand mt-0.5 text-[14px] leading-tight text-[var(--quiz-ink)]">
+            <p className="mt-0.5 text-[11px] text-foreground/45">
               {step === "setup"
                 ? `ให้${persona.name}ออกข้อสอบให้ทำ`
                 : step === "loading"
@@ -442,7 +442,7 @@ export function InlineQuiz({
                     >
                       <span
                         className={cn(
-                          "font-hand grid h-7 w-7 shrink-0 place-items-center rounded-[3px] border border-foreground/20 text-[17px] leading-none text-[var(--quiz-ink)]",
+                          "grid h-7 w-7 shrink-0 place-items-center rounded-[3px] border border-foreground/20 text-[11px] leading-none text-[var(--quiz-ink)]",
                           showCorrect
                             ? "border-emerald-400/40 text-emerald-200"
                             : showWrong
@@ -479,7 +479,7 @@ export function InlineQuiz({
                     className="mt-0.5"
                   />
                   <div className="min-w-0">
-                    <p className="font-hand text-[15px] leading-tight text-[var(--quiz-ink)]">
+                    <p className="text-[13px] font-medium leading-tight text-[var(--quiz-ink)]">
                       {answers[current] === questions[current].answerIndex
                         ? persona.id === "aria"
                           ? "ใช่แล้วค่ะ! คนเก่งของเค้า"
@@ -488,7 +488,7 @@ export function InlineQuiz({
                           ? "ผิดแล้วค่ะ! อย่ามึนสิคะ"
                           : "ผิดแล้ว!"}
                     </p>
-                    <p className="font-hand mt-1 text-[12px] text-foreground/45">
+                    <p className="mt-1 text-[10.5px] text-foreground/45">
                       หมายเหตุจาก{persona.id === "aria" ? "เค้า" : persona.name}
                     </p>
                     {questions[current].explanation ? (
