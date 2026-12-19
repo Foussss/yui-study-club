@@ -89,6 +89,49 @@ function wrapCaretMath(segment: string): string {
     .join("");
 }
 
+const LATEX_ATOM = String.raw`\\(?:[A-Za-z]+)(?:\{[^{}]*\})*(?:_(?:\{[^{}]+\}|[^{}]+)|\^(?:\{[^{}]+\}|[^{}]+))?`;
+const LATEX_RUN_RE = new RegExp(`(?:${LATEX_ATOM}\\s*)+`, "g");
+const LATEX_ATOM_RE = new RegExp(LATEX_ATOM, "g");
+const STRUCTURAL_COMMAND_RE = /\\(?:frac|dfrac|tfrac|sqrt|overline|hat|bar|vec|sum|int|binom)/;
+
+/**
+ * โมเดลรุ่นเก่าบางครั้งส่งคำสั่ง LaTeX ดิบมาโดยไม่ครอบ $...$ เช่น
+ * \text{C}\text{6}\text{H}\text{12}\text{O}_6 → จะแสดงเป็นตัวหนังสือ `\text{...}` แทนสมการ
+ * ฟังก์ชันนี้ห่อกลุ่มคำสั่งนั้นให้เป็นสมการ และจัดรูปสูตรเคมีให้สวยโดยไม่แตะข้อมูลต้นฉบับ
+ */
+function wrapLatexCommands(segment: string): string {
+  return segment
+    .split(/(\$[^$]+\$)/g)
+    .map((part) => {
+      if (part.startsWith("$")) return part;
+
+      return part.replace(LATEX_RUN_RE, (run) => {
+        const trimmed = run.trim();
+        const atoms = trimmed.match(LATEX_ATOM_RE) ?? [];
+        if (atoms.length < 2 && !STRUCTURAL_COMMAND_RE.test(trimmed)) {
+          return run;
+        }
+
+        const plain = trimmed
+          .replace(/\\(?:text|mathrm|mathbf|mathit)\{([^{}]*)\}/g, "$1")
+          .replace(/\\(?:cdot|times)/g, "")
+          .trim();
+
+
+        // สูตรเคมีที่มาจาก \text{} ต่อกัน: C12H22O_{11} → C_{12}H_{22}O_{11}
+        const plainFormula = plain.replace(/_\{?(\d+)\}?/g, "$1");
+        if (/^[A-Za-z0-9]+$/.test(plainFormula) && /\d/.test(plainFormula)) {
+          if (/^(?:[A-Z][a-z]?\d*)+$/.test(plainFormula)) {
+            return `$${subscriptFormula(plainFormula)}$`;
+          }
+        }
+
+        return `$${trimmed}$`;
+      });
+    })
+    .join("");
+}
+
 function isMathLike(inner: string): boolean {
   const trimmed = inner.trim();
   if (!trimmed) return false;
@@ -166,7 +209,7 @@ export function normalizeChemicalFormulas(text: string): string {
         ? `$${subscriptFormula(match)}$`
         : match,
     );
-    return wrapCaretMath(withChemicals);
+    return wrapCaretMath(wrapLatexCommands(withChemicals));
   };
 
   // บล็อกสมการแบบ $$...$$ ปล่อยไว้ตามเดิม ไม่ให้ตัวแปลงอื่นแตะต้องข้างใน
