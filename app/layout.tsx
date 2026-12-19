@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Anuphan, Plus_Jakarta_Sans } from "next/font/google";
 import "katex/dist/katex.min.css";
+import "@fontsource/stix-two-math/latin-400.css";
 import "./globals.css";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 

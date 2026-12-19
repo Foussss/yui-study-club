@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@fontsource/stix-two-math": "^5.3.1",
     "@google/generative-ai": "^0.24.1",
     "katex": "^0.19.1",
     "lucide-react": "^1.88.0",
