@@ -212,66 +212,82 @@ export function ChatView() {
       const controller = new AbortController();
       abortRef.current = controller;
       let accumulated = "";
+      let finalText = "";
+
+      const historySlice = history.slice(-10);
+      let lastPdfIndex = -1;
+      historySlice.forEach((item, idx) => {
+        if (
+          item.role === "user" &&
+          item.attachments?.some((att) => att.kind === "pdf" && att.text)
+        ) {
+          lastPdfIndex = idx;
+        }
+      });
+
+      const payload = JSON.stringify({
+        message: prompt,
+        history: historySlice.map((item, idx) => ({
+          role: item.role,
+          parts: [{ text: messageWithFiles(item, idx === lastPdfIndex) }],
+        })),
+        password,
+        personaId,
+      });
 
       try {
-        const historySlice = history.slice(-10);
-        let lastPdfIndex = -1;
-        historySlice.forEach((item, idx) => {
-          if (
-            item.role === "user" &&
-            item.attachments?.some((att) => att.kind === "pdf" && att.text)
-          ) {
-            lastPdfIndex = idx;
-          }
-        });
+        // กระแสจาก Gemini ขาดกลางทางได้ — ลองใหม่ 1 ครั้งอัตโนมัติก่อนแจ้ง error
+        for (let attempt = 0; attempt < 2; attempt++) {
+          accumulated = "";
+          setStreamingText("");
 
-        const response = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: prompt,
-            history: historySlice.map((item, idx) => ({
-              role: item.role,
-              parts: [{ text: messageWithFiles(item, idx === lastPdfIndex) }],
-            })),
-            password,
-            personaId,
-          }),
-          signal: controller.signal,
-        });
-
-        if (response.status === 401) {
-          clearAuth();
-          router.replace("/unlock");
-          return;
-        }
-
-        if (!response.ok || !response.body) {
-          let message = "ชิ! ระบบรวนนิดหน่อย ลองอีกครั้งนะยะ";
           try {
-            const data = (await response.json()) as { error?: string };
-            if (data.error) message = data.error;
-          } catch {
-            /* ไม่มี body แบบ JSON */
+            const response = await fetch("/api/chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: payload,
+              signal: controller.signal,
+            });
+
+            if (response.status === 401) {
+              clearAuth();
+              router.replace("/unlock");
+              return;
+            }
+
+            if (!response.ok || !response.body) {
+              let message = "ชิ! ระบบรวนนิดหน่อย ลองอีกครั้งนะยะ";
+              try {
+                const data = (await response.json()) as { error?: string };
+                if (data.error) message = data.error;
+              } catch {
+                /* ไม่มี body แบบ JSON */
+              }
+              throw new Error(message);
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+
+            for (;;) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              accumulated += decoder.decode(value, { stream: true });
+              setStreamingText(accumulated);
+            }
+
+            accumulated += decoder.decode();
+            finalText = accumulated.trim();
+
+            if (!finalText) {
+              throw new Error("ยูอิเงียบไปเลย ลองถามใหม่อีกทีนะยะ");
+            }
+            break;
+          } catch (caught) {
+            if (controller.signal.aborted) throw caught;
+            if (attempt === 0) continue;
+            throw caught;
           }
-          throw new Error(message);
-        }
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-
-        for (;;) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          accumulated += decoder.decode(value, { stream: true });
-          setStreamingText(accumulated);
-        }
-
-        accumulated += decoder.decode();
-        const finalText = accumulated.trim();
-
-        if (!finalText) {
-          throw new Error("ยูอิเงียบไปเลย ลองถามใหม่อีกทีนะยะ");
         }
 
         appendMessage(sessionId, "model", finalText);
@@ -814,7 +830,7 @@ export function ChatView() {
                   <div className="min-w-0 flex-1 pt-1">
                     {streamingText ? (
                       <div className="caret">
-                        <Markdown>{streamingText}</Markdown>
+                        <Markdown>{normalizeChemicalFormulas(streamingText)}</Markdown>
                       </div>
                     ) : (
                       <div className="flex items-center gap-1.5">

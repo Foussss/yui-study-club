@@ -13,13 +13,19 @@ type MarkdownProps = {
   inline?: boolean;
 };
 
+const KATEX_OPTIONS = {
+  strict: false as const,
+  throwOnError: false,
+  errorColor: "currentColor",
+};
+
 export function Markdown({ children, inline = false }: MarkdownProps) {
   if (inline) {
     return (
       <span className="markdown markdown-inline">
         <ReactMarkdown
           remarkPlugins={[remarkMath]}
-          rehypePlugins={[rehypeKatex]}
+          rehypePlugins={[[rehypeKatex, KATEX_OPTIONS]]}
           components={{
             p: ({ node: _node, ...props }) => {
               void _node;
@@ -37,7 +43,7 @@ export function Markdown({ children, inline = false }: MarkdownProps) {
     <div className="markdown">
       <ReactMarkdown
         remarkPlugins={[remarkMath]}
-        rehypePlugins={[rehypeKatex]}
+        rehypePlugins={[[rehypeKatex, KATEX_OPTIONS]]}
       >
         {children}
       </ReactMarkdown>

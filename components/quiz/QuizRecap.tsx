@@ -88,7 +88,7 @@ export function QuizRecap({
             มาจากคำตอบต้นทาง — กดดูคำตอบของผู้สอน
           </summary>
           <div className="scroll-thin mt-2 max-h-56 overflow-y-auto [&_.markdown]:text-[12px] [&_.markdown]:leading-relaxed [&_.markdown]:text-foreground/65">
-            <Markdown>{sourceText}</Markdown>
+            <Markdown>{normalizeChemicalFormulas(sourceText)}</Markdown>
           </div>
         </details>
       ) : null}
