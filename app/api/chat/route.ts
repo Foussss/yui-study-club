@@ -1,7 +1,10 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
-import { MODELS } from "@/lib/ai/models";
+import { isAllowedModel, MODELS } from "@/lib/ai/models";
 import { getPersona } from "@/lib/personas";
+
+// กันแพลตฟอร์มตัด streaming กลางทาง (Vercel ใช้ค่านี้ตั้ง execution limit)
+export const maxDuration = 60;
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
@@ -57,6 +60,7 @@ export async function POST(req: Request) {
       password?: unknown;
       checkOnly?: unknown;
       personaId?: unknown;
+      model?: unknown;
     };
 
     const correctPassword = process.env.CHAT_PASSWORD;
@@ -82,14 +86,20 @@ export async function POST(req: Request) {
     const persona = getPersona(
       typeof body.personaId === "string" ? body.personaId : undefined,
     );
-    let lastError: unknown = null;
 
-    for (const modelName of MODELS) {
+    // กฎเช็กอิน/คำใสใจอยู่ใน persona.chatPrompt แล้ว — ไม่ยัดคำสำเร็จรูปลงไป
+    // (ผลเทสจริงพบว่าการยัด string ทำให้โมเดลคัดลอกคำนั้นตรง ๆ และตกตำแหน่งที่ไม่เป็นธรรมชาติ)
+    const systemInstruction = persona.chatPrompt;
+
+    let lastError: unknown = null;
+    const candidates = isAllowedModel(body.model) ? [body.model] : MODELS;
+
+    for (const modelName of candidates) {
       try {
         const model = genAI.getGenerativeModel({
           model: modelName,
-          systemInstruction: persona.chatPrompt,
-          generationConfig: { temperature: 0.8 },
+          systemInstruction,
+          generationConfig: { temperature: 0.7 },
         });
 
         const chat = model.startChat({ history });
@@ -110,11 +120,15 @@ export async function POST(req: Request) {
           },
         });
 
+        if (process.env.NODE_ENV !== "production") {
+          console.log(`[chat] ใช้โมเดล ${modelName}`);
+        }
         return new Response(stream, {
           headers: {
             "Content-Type": "text/plain; charset=utf-8",
             "Cache-Control": "no-store, no-transform",
             "X-Accel-Buffering": "no",
+            "X-Model-Used": modelName,
           },
         });
       } catch (err: unknown) {

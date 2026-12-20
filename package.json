@@ -6,19 +6,20 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:prompt": "node scripts/prompt-eval.mjs",
+    "models:list": "node scripts/list-models.mjs"
   },
   "dependencies": {
-    "@fontsource/stix-two-math": "^5.3.1",
     "@google/generative-ai": "^0.24.1",
-    "katex": "^0.19.1",
+    "@mathjax/mathjax-stix2-font": "4.1.3",
+    "better-react-mathjax": "^3.0.3",
     "lucide-react": "^1.88.0",
+    "mathjax": "4.1.3",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",
-    "rehype-katex": "^7.0.1",
-    "remark-math": "^6.0.0",
     "unpdf": "^3.0.0"
   },
   "devDependencies": {

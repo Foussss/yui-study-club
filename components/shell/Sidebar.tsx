@@ -228,7 +228,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             />
           </div>
           <p className="mt-1.5 text-[10px] text-foreground/35">
-            เป้าเบา ๆ 20 ข้อ/วัน
+            เป่าเบา ๆ 20 ข้อ/วัน — ทำได้แค่ไหนก็ดีแล้วนะ
           </p>
         </div>
 

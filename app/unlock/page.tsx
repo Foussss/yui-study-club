@@ -111,6 +111,10 @@ export default function UnlockPage() {
             </button>
           </form>
 
+          <p className="mt-4 text-center text-[11px] leading-relaxed text-foreground/45">
+            ไม่ต้องกังวลนะ — เข้าไปแล้วมีคนคอยอธิบายให้ทีละขั้น ฟังไม่ทันก็ถามใหม่ได้เลย
+          </p>
+
           <div className="mt-5 grid grid-cols-3 gap-2 border-t border-foreground/[0.06] pt-4">
             {FEATURES.map((feature) => {
               const Icon = feature.icon;

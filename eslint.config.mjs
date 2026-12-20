@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // snapshot ของเวอร์ชันเก่า ไม่ต้อง lint
     "legacy/**",
+    // vendor assets ของ MathJax (self-hosted) ไม่ต้อง lint
+    "public/mathjax/**",
   ]),
 ]);
 

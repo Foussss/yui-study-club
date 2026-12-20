@@ -172,7 +172,7 @@ export default function HistoryPage() {
               <StatCard
                 label="วันนี้"
                 value={`${todayCount} ข้อ`}
-                hint="เป้าเบา ๆ 20 ข้อ"
+                hint="ทำได้แค่ไหนก็ดีแล้วนะ"
                 icon={Sparkles}
               />
             </div>

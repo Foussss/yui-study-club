@@ -842,7 +842,10 @@ export function ChatView() {
                           />
                         ))}
                         <span className="ml-1 text-[11px] text-foreground/35">
-                          {activePersona.name}กำลังคิด...
+                          {activePersona.name}กำลังคิด...{" "}
+                          {activePersona.id === "aria"
+                            ? "ฟังทันนะคะ~"
+                            : "ฟังทันนะยะ"}
                         </span>
                       </div>
                     )}
@@ -940,7 +943,7 @@ export function ChatView() {
             placeholder={activePersona.composerPlaceholder}
             disclaimer={
               activePersona.id === "aria"
-                ? "คำตอบอาจผิด ตรวจสอบสิ่งสำคัญด้วยนะคะ"
+                ? "คำตอบอาจคลาดเคลื่อน เช็กสิ่งสำคัญด้วยกันนะคะ~"
                 : undefined
             }
           />

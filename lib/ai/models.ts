@@ -8,3 +8,8 @@ export const MODELS = [
   "gemini-3.6-flash",
   "gemini-4-hydrogen",
 ];
+
+/** อนุญาตให้ client เลือกโมเดลได้เฉพาะชื่อที่อยู่ในลำดับสำรองเท่านั้น */
+export function isAllowedModel(name: unknown): name is string {
+  return typeof name === "string" && MODELS.includes(name);
+}

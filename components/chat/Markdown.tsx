@@ -1,8 +1,8 @@
 "use client";
 
+import { memo } from "react";
 import ReactMarkdown from "react-markdown";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
+import { MathJax } from "better-react-mathjax";
 
 type MarkdownProps = {
   children: string;
@@ -13,40 +13,37 @@ type MarkdownProps = {
   inline?: boolean;
 };
 
-const KATEX_OPTIONS = {
-  strict: false as const,
-  throwOnError: false,
-  errorColor: "currentColor",
-};
-
-export function Markdown({ children, inline = false }: MarkdownProps) {
-  if (inline) {
-    return (
-      <span className="markdown markdown-inline">
-        <ReactMarkdown
-          remarkPlugins={[remarkMath]}
-          rehypePlugins={[[rehypeKatex, KATEX_OPTIONS]]}
-          components={{
-            p: ({ node: _node, ...props }) => {
-              void _node;
-              return <span {...props} />;
-            },
-          }}
-        >
-          {children}
-        </ReactMarkdown>
-      </span>
-    );
-  }
-
+/**
+ * Markdown + MathJax v4 (STIX Two Math แบบ native)
+ * - $...$ = inline math, $$...$$ = display math (ตั้งค่าใน MathJaxProvider)
+ * - dynamic จำเป็นสำหรับข้อความแชตที่สตรีมเข้ามา: MathJax จะ typeset ใหม่ทุกครั้ง
+ *   ที่เนื้อหาเปลี่ยน แม้ใน production (ค่าเริ่มต้นของ better-react-mathjax
+ *   จะเป็น true เฉพาะตอน dev)
+ */
+export const Markdown = memo(function Markdown({
+  children,
+  inline = false,
+}: MarkdownProps) {
   return (
-    <div className="markdown">
+    <MathJax
+      dynamic
+      inline={inline}
+      className={inline ? "markdown markdown-inline" : "markdown"}
+    >
       <ReactMarkdown
-        remarkPlugins={[remarkMath]}
-        rehypePlugins={[[rehypeKatex, KATEX_OPTIONS]]}
+        components={
+          inline
+            ? {
+                p: ({ node: _node, ...props }) => {
+                  void _node;
+                  return <span {...props} />;
+                },
+              }
+            : undefined
+        }
       >
         {children}
       </ReactMarkdown>
-    </div>
+    </MathJax>
   );
-}
+});

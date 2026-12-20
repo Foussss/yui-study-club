@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Anuphan, Plus_Jakarta_Sans } from "next/font/google";
-import "katex/dist/katex.min.css";
-import "@fontsource/stix-two-math/latin-400.css";
 import "./globals.css";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { MathJaxProvider } from "@/components/math/mathjax-provider";
 
 const anuphan = Anuphan({
   subsets: ["thai", "latin"],
@@ -45,7 +44,7 @@ export default function RootLayout({
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>
-        {children}
+        <MathJaxProvider>{children}</MathJaxProvider>
       </body>
     </html>
   );

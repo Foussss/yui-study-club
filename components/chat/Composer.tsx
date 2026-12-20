@@ -49,7 +49,7 @@ export function Composer({
   onRemoveAttachment,
   onQuiz,
   placeholder = "ถามยูอิได้เลย ไม่ต้องเกรงใจ...",
-  disclaimer = "คำตอบอาจผิด ตรวจสอบสิ่งสำคัญด้วยนะยะ",
+  disclaimer = "คำตอบอาจคลาดเคลื่อน เช็กสิ่งสำคัญด้วยกันนะยะ",
 }: ComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
