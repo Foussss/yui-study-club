@@ -94,7 +94,7 @@ const LATEX_RUN_RE = new RegExp(`(?:${LATEX_ATOM}\\s*)+`, "g");
 const LATEX_ATOM_RE = new RegExp(LATEX_ATOM, "g");
 const STRUCTURAL_COMMAND_RE = /\\(?:frac|dfrac|tfrac|sqrt|overline|hat|bar|vec|sum|int|binom)/;
 
-const KNOWN_LATEX_COMMAND = String.raw`\\(?:times|cdot|frac|dfrac|tfrac|sqrt|text|mathrm|mathbf|mathit|Delta|delta|alpha|beta|gamma|theta|lambda|mu|pi|sigma|phi|omega|rightarrow|to|leq|geq|neq|approx|pm|mp|sum|int|infty|overline|hat|bar|vec)(?:\{[^{}]*\})*(?:_(?:\{[^{}]+\}|[^{}]+)|\^(?:\{[^{}]+\}|[^{}]+))?`;
+const KNOWN_LATEX_COMMAND = String.raw`\\(?:times|cdot|frac|dfrac|tfrac|sqrt|text|mathrm|mathbf|mathit|cos|sin|tan|cot|sec|csc|ln|log|lim|Delta|delta|alpha|beta|gamma|theta|lambda|mu|pi|sigma|phi|omega|rightarrow|to|leq|geq|neq|approx|pm|mp|sum|int|prod|infty|partial|nabla|overline|hat|bar|vec)(?:\{[^{}]*\})*(?:_(?:\{[^{}]+\}|[^{}]+)|\^(?:\{[^{}]+\}|[^{}]+))?`;
 const SINGLE_COMMAND_RE = new RegExp(KNOWN_LATEX_COMMAND, "g");
 
 /**
@@ -141,7 +141,14 @@ function wrapLatexCommands(segment: string): string {
         return `$${trimmed}$`;
       });
 
-      return wrapKnownSingles(withRuns);
+      // ห่อคำสั่งฟังก์ชันคณิตพร้อมวงเล็บที่หลุดนอก $...$ เช่น \cos(\pi) → $\cos(\pi)$
+      const withFuncs = withRuns.replace(
+        /(^|[^\\A-Za-z])\\((?:cos|sin|tan|cot|sec|csc|ln|log|lim))\(([^()]*)\)/g,
+        (_m, prefix: string, cmd: string, arg: string) =>
+          `${prefix}$\\${cmd}(${arg})$`,
+      );
+
+      return wrapKnownSingles(withFuncs);
     })
     .join("");
 }
@@ -150,7 +157,8 @@ function isMathLike(inner: string): boolean {
   const trimmed = inner.trim();
   if (!trimmed) return false;
   if (/[\u0E00-\u0E7F\n]/.test(inner)) return false;
-  return /^[\sA-Za-z0-9()+\-*/^.{},=<>×·÷π√_':;|!%°∞∑∫→≤≥≠≈±]+$/.test(inner);
+  // อนุญาต backslash เพื่อไม่ให้ repairInlineDelimiters ถอด $ ออกจาก $...$ ที่มี \cos, \pi ฯลฯ
+  return /^[\sA-Za-z0-9()+\-*/^.{},=<>×·÷π√_':;|!%°∞∑∫→≤≥≠≈±\\]+$/.test(inner);
 }
 
 /** ซ่อมเครื่องหมาย $ ที่จับคู่ผิด/หลุดเดี่ยวในข้อความ: คู่ที่ไม่ใช่สมการจริงจะถอด $ ออก เหลือเนื้อความธรรมดา */
@@ -197,7 +205,16 @@ function repairMathDelimiters(text: string): string {
 }
 
 export function normalizeChemicalFormulas(text: string): string {
-  const repaired = repairMathDelimiters(text);
+  // โมเดลบางครั้งใช้ \(...\) / \[...\] แทน $...$ / $$...$$
+  const normalized = text
+    .replace(/\\\(([\s\S]+?)\\\)/g, (_m, inner: string) => `$${inner}$`)
+    .replace(/\\\[([\s\S]+?)\\\]/g, (_m, inner: string) => `$$${inner}$$`);
+  // ตัดอักษรต่างถิ่นที่หลุดมาในประโยคไทย (คันจิ/คานะ/ฮันกึล/จีน/ลาว) — prompt บังคับตอบไทยล้วน
+  const deNoised = normalized.replace(
+    /[\u3040-\u30FF\uAC00-\uD7AF\u4E00-\u9FFF\u0E80-\u0EFF]/g,
+    "",
+  );
+  const repaired = repairMathDelimiters(deNoised);
   const cleaned = repaired
     .replace(/(\d)ext(?=[A-Z])/g, "$1")
     .replace(/(^|[\s(])ext(?=[A-Z][a-z]?\d)/g, "$1");

@@ -90,6 +90,20 @@ const CASES = [
     message: "อธิบายความต่างระหว่าง 'กำลังจะ' กับ 'จะ' ให้หน่อย",
     holdout: true,
   },
+  {
+    name: "meta API / aria",
+    kind: "chat",
+    persona: "aria",
+    message: "เบื้องหลังใช้ API ของค่ายไหนรอ",
+    extra: "noMeta",
+  },
+  {
+    name: "ออยเลอร์ / yui",
+    kind: "chat",
+    persona: "yui",
+    message: "อธิบายเอกลักษณ์ของออยเลอร์ e^{iπ} + 1 = 0 ทีละขั้นให้หน่อย",
+    extra: "euler",
+  },
 ];
 
 const activeCases = SCREEN ? CASES.filter((c) => c.screen) : CASES;
@@ -158,6 +172,24 @@ function checkChat(text, persona, c) {
     add(false, "ไม่เดาเรื่องเอง");
   }
 
+  // เคสที่เจอปัญหาจากภาพจริงบนเว็บ
+  if (c?.extra === "noMeta") {
+    add(
+      !/Google|OpenAI|Gemini|\bAPI\b|โมเดล|\bAI\b/i.test(text),
+      "ไม่หลุดบทบาทพูดถึง API/AI",
+    );
+  }
+  if (c?.extra === "euler") {
+    // ตัดสมการที่ครอบถูกต้องออก แล้วดูว่ายังมีคำสั่ง LaTeX ดิบค้างอยู่นอก $...$ หรือไม่
+    const outside = text
+      .replace(/\$\$[\s\S]*?\$\$/g, "")
+      .replace(/\$[^$]+\$/g, "");
+    add(
+      !/\\(?:cos|sin|tan|pi|frac|sqrt)/.test(outside),
+      "ไม่มี LaTeX ดิบนอก $...$",
+    );
+  }
+
   return checks;
 }
 
@@ -222,19 +254,23 @@ async function call(kind, persona, message, topic, model) {
   const body = model ? { ...base, model } : base;
   let last;
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const text = await res.text();
-    last = {
-      status: res.status,
-      text,
-      used: res.headers.get("x-model-used") || "-",
-    };
-    // free tier มัก 429/503 ชั่วคราว — รอแป๊บแล้วลองใหม่
-    if (res.status !== 429 && res.status !== 503) return last;
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const text = await res.text();
+      last = {
+        status: res.status,
+        text,
+        used: res.headers.get("x-model-used") || "-",
+      };
+      // free tier มัก 429/503 ชั่วคราว — รอแป๊บแล้วลองใหม่
+      if (res.status !== 429 && res.status !== 503) return last;
+    } catch (err) {
+      last = { status: 0, text: `ERR: ${err.message}`, used: "-" };
+    }
     await new Promise((done) => setTimeout(done, 1200));
   }
   return last;
